@@ -1,0 +1,2 @@
+# SMTP, IMAP, SQLite are all Python standard library — no heavy deps.
+python-dotenv>=1.0

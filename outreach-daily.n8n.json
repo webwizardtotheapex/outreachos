@@ -1,0 +1,123 @@
+{
+  "name": "Outreach + Warm-up (daily)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "e2b7d799-a627-428b-bac4-4746bc3473ee",
+      "name": "Daily 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/outreach && python3 outreach.py warmup"
+      },
+      "id": "403b9ba5-0ef4-436b-ae78-727d9dcb0e3c",
+      "name": "Warm-up (ramped seed sends)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/outreach && python3 outreach.py send"
+      },
+      "id": "52d0e3e2-45ab-4afb-ba0a-0109f28b0b57",
+      "name": "Send today's due emails",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/outreach && python3 outreach.py sync"
+      },
+      "id": "651ac5e0-8378-4242-b929-6b059733f556",
+      "name": "Sync replies + bounces",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Outreach + Warm-up (daily)\n\nRuns the engine on this host in order: **warm-up \u2192 send \u2192 sync**.\n\n**Setup**\n1. Deploy the `outreach` tool to this n8n host and set `WORKDIR` (top of each Execute Command) to its path.\n2. Put the tool's `.env` (SMTP_PASS, SENDER_EMAIL, SEED_ADDRESSES, \u2026) in that folder, and run `python3 outreach.py init` once.\n3. Import leads with `python3 outreach.py import --csv leads.csv` (the handshake's output).\n\nThe daily cap follows the warm-up ramp automatically; `send` only mails what's due and never re-sends after a reply. To spread volume, change the schedule to run every few hours \u2014 the daily cap still holds because sends are counted per day.\n\nExecute Command requires the tool + Python on this host. No Google APIs anywhere.",
+        "height": 320,
+        "width": 440
+      },
+      "id": "ff1779bd-f322-4072-b177-c75bae97ebc6",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 9am": {
+      "main": [
+        [
+          {
+            "node": "Warm-up (ramped seed sends)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Warm-up (ramped seed sends)": {
+      "main": [
+        [
+          {
+            "node": "Send today's due emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send today's due emails": {
+      "main": [
+        [
+          {
+            "node": "Sync replies + bounces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
